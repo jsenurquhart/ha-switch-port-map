@@ -8,6 +8,10 @@ Port numbers, labels, link speed and blinking activity lights for every port, re
 - **1** SNMP request per port
 - **0** dependencies
 
+![Switch Port Map card showing a Cisco SG350-28P front panel with link and activity lights, and a port reference list grouped by device type](docs/screenshot.png)
+
+*The card running on sample data, with made-up devices and addresses.*
+
 ## How it works
 
 ```mermaid
