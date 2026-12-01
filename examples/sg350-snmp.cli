@@ -1,0 +1,5 @@
+configure terminal
+snmp-server server
+snmp-server community YOUR-RO-STRING ro 192.168.1.10
+end
+write memory

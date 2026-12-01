@@ -1,0 +1,78 @@
+# Optional: sensors for the card's header chips and per-port click-through.
+# Replace 192.168.1.2 with your switch's IP.
+sensor:
+  - platform: snmp
+    name: "Core Switch Uptime"
+    unique_id: core_switch_uptime
+    host: 192.168.1.2
+    community: !secret switch_snmp_community
+    version: "2c"
+    baseoid: 1.3.6.1.2.1.1.3.0
+    unit_of_measurement: "d"
+    scan_interval: 300
+    value_template: "{{ (value | int(0) / 8640000) | round(1) }}"
+
+  - platform: snmp
+    name: "Core Switch PoE Power"
+    unique_id: core_switch_poe_power
+    host: 192.168.1.2
+    community: !secret switch_snmp_community
+    version: "2c"
+    baseoid: 1.3.6.1.2.1.105.1.3.1.1.4.1
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    scan_interval: 60
+
+  # Router uplink throughput: byte counters on port 26 + a derivative of each
+  - platform: snmp
+    name: "Core Switch Router Uplink In Total"
+    unique_id: core_switch_uplink_in_total
+    host: 192.168.1.2
+    community: !secret switch_snmp_community
+    version: "2c"
+    baseoid: 1.3.6.1.2.1.31.1.1.1.6.26     # ifHCInOctets
+    unit_of_measurement: "Mbit"
+    state_class: total_increasing
+    scan_interval: 30
+    value_template: "{{ (value | int(0) * 8 / 1000000) | round(1) }}"
+
+  - platform: snmp
+    name: "Core Switch Router Uplink Out Total"
+    unique_id: core_switch_uplink_out_total
+    host: 192.168.1.2
+    community: !secret switch_snmp_community
+    version: "2c"
+    baseoid: 1.3.6.1.2.1.31.1.1.1.10.26    # ifHCOutOctets
+    unit_of_measurement: "Mbit"
+    state_class: total_increasing
+    scan_interval: 30
+    value_template: "{{ (value | int(0) * 8 / 1000000) | round(1) }}"
+
+  - platform: derivative
+    name: "Core Switch Router Uplink In"
+    source: sensor.core_switch_router_uplink_in_total
+    unit_time: s
+    unit: "Mbit/s"
+    round: 1
+    time_window: { seconds: 60 }
+
+  - platform: derivative
+    name: "Core Switch Router Uplink Out"
+    source: sensor.core_switch_router_uplink_out_total
+    unit_time: s
+    unit: "Mbit/s"
+    round: 1
+    time_window: { seconds: 60 }
+
+  # Per-port up/down (for alerts and the click-through), one per port you care about.
+  # The card finds these by name: sensor.switch_port_<n>_*
+  - platform: snmp
+    name: "Switch Port 26 Router Uplink"
+    unique_id: core_switch_port_26_status
+    host: 192.168.1.2
+    community: !secret switch_snmp_community
+    version: "2c"
+    baseoid: 1.3.6.1.2.1.2.2.1.8.26        # ifOperStatus
+    scan_interval: 60
+    value_template: "{{ {1: 'up', 2: 'down', 7: 'down'}.get(value | int(0), 'unknown') }}"

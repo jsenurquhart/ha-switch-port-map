@@ -1,0 +1,15 @@
+type: custom:switch-port-map-card
+title: Core Switch
+subtitle: Cisco SG350-28P · https://192.168.1.2
+stats:                      # optional header chips, any entities
+  - sensor.core_switch_router_uplink_in
+  - sensor.core_switch_router_uplink_out
+  - sensor.core_switch_poe_power
+  - sensor.core_switch_uptime
+ports:
+  "1":  { cls: smart, name: PoE camera, sub: .20 · PoE, detail: Front door camera, addr: 192.168.1.20 }
+  "6":  { cls: infra, name: Access point, sub: .5 · Living rm, detail: Mesh AP, living room, addr: 192.168.1.5 }
+  "9":  { cls: pc,    name: Desktop, sub: .30, detail: Office desktop, addr: 192.168.1.30 }
+  "25": { cls: infra, name: Server, sub: .10 · HA, detail: Home server running HA, addr: 192.168.1.10 }
+  "26": { cls: infra, name: Router, sub: .1 · uplink, detail: Router, internet uplink, addr: 192.168.1.1 }
+# Optional: total (24), uplinks ([25,26,27,28]), sfp ([27,28]), model, ports_entity

@@ -1,0 +1,17 @@
+command_line:
+  - sensor:
+      name: "Core Switch Ports"
+      unique_id: core_switch_ports
+      command: "python3 /config/scripts/switch_ports.py"
+      scan_interval: 10
+      command_timeout: 8
+      value_template: "{{ value_json.up }}"
+      unit_of_measurement: "ports up"
+      json_attributes:
+        - ports
+      icon: mdi:switch
+
+recorder:
+  exclude:
+    entities:
+      - sensor.core_switch_ports
